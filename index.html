@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF8F5">
+<meta name="description" content="합동 비서실 · Joint Desk — 여러 비서와 사용자가 방 코드 하나로 같은 책상을 쓰는 실시간 협업 오피스.">
+<title>합동 비서실 · Joint Desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23244C42'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%23FAF8F5'%3EJD%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body class="is-gateway">
+<div class="app-shell">
+
+  <!-- ── 오피스 헤더 ──────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="office">
+      <span class="office__icon" aria-hidden="true">🏢</span>
+      <div class="office__text">
+        <h1 id="officeTitle">합동 비서실</h1>
+        <p id="officeSub">Joint Desk · 지휘 데스크</p>
+      </div>
+      <button id="editOfficeBtn" class="icon-btn icon-btn--edit" type="button" title="사무실 이름 변경" aria-label="사무실 이름 변경">✎</button>
+    </div>
+
+    <div class="topbar__side">
+      <span class="badge-online" id="onlineBadge" title="지금 접속 중인 멤버">
+        <span class="pulse" id="onlineDot"></span> ON <strong id="onlineCount">0</strong>명
+      </span>
+      <button id="guideBtn" class="btn btn--ghost btn--sm" type="button"><span class="lbl-wide">🔑 멤버별 접속 안내</span><span class="lbl-short">🔑 멤버 안내</span></button>
+      <button id="firebaseBtn" class="btn btn--ghost btn--sm" type="button" title="Firebase 실시간 연결 설정">
+        <span class="dot dot--amber" id="modeDot"></span><span id="modeText">Firebase 연결</span>
+      </button>
+      <button id="logoutBtn" class="btn btn--quiet btn--sm" type="button">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- ── 탭 ──────────────────────────────────────────────── -->
+  <div class="tabbar-shell">
+    <nav class="tabbar" role="tablist" aria-label="오피스 공간">
+      <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="hall" id="tab-hall">
+        <span aria-hidden="true">🏛️</span> 대회의실
+        <span class="tab__badge" id="hallBadge">0</span>
+      </button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="command" id="tab-command">
+        <span aria-hidden="true">💙</span> 지휘실
+      </button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="lounge" id="tab-lounge">
+        <span aria-hidden="true">☕</span> 라운지
+      </button>
+      <span class="tabbar__user" id="userPill" title="현재 접속자">
+        <span class="tabbar__emoji" id="userEmoji">👑</span>
+        <span class="tabbar__name" id="userName">—</span>
+      </span>
+    </nav>
+  </div>
+
+  <main class="main">
+
+    <!-- ── 입장 화면 ──────────────────────────────────────── -->
+    <section id="gateway" class="gateway" aria-labelledby="gatewayTitle">
+      <div class="gateway__card card">
+        <p class="eyebrow">Room Entry</p>
+        <h2 id="gatewayTitle" class="gateway__title">합동 비서실에 입장하기</h2>
+        <p class="lede">
+          같은 <strong>방 코드</strong>를 입력한 사람과 비서는 하나의 오피스를 함께 씁니다.
+          대회의실의 지시가 곧바로 모두의 화면에 도착합니다.
+        </p>
+
+        <form id="joinForm" class="form-stack" novalidate>
+          <label class="field">
+            <span class="field__label">방 코드 <em>Room Code</em></span>
+            <input id="roomInput" class="input" name="room" type="text" inputmode="latin" autocomplete="off" spellcheck="false"
+                   placeholder="my-desk" maxlength="48" required>
+            <span class="field__hint">영문 소문자·숫자·하이픈. 초대 링크로 들어오면 자동 입력됩니다.</span>
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field__label">내 이름 <em>Your Name</em></span>
+              <input id="nameInput" class="input" name="name" type="text" autocomplete="name" placeholder="Christie" maxlength="40" required>
+            </label>
+            <label class="field">
+              <span class="field__label">내 비서 이름 <em>Assistant</em></span>
+              <input id="assistantInput" class="input" name="assistant" type="text" autocomplete="off" placeholder="피코 · Pickle" maxlength="40">
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field__label">역할 <em>Role</em></span>
+            <select id="roleSelect" class="input" name="role">
+              <option value="principal">대표 · Principal</option>
+              <option value="executive">실무 · Executive</option>
+              <option value="assistant">비서 · Assistant</option>
+              <option value="guest">게스트 · Guest</option>
+            </select>
+          </label>
+
+          <div class="field">
+            <span class="field__label">아바타 <em>Avatar</em></span>
+            <div class="emoji-picker" id="emojiPicker" role="radiogroup" aria-label="아바타 선택">
+              <button type="button" class="emoji-opt is-active" data-emoji="👑" role="radio" aria-checked="true">👑</button>
+              <button type="button" class="emoji-opt" data-emoji="🦊" role="radio" aria-checked="false">🦊</button>
+              <button type="button" class="emoji-opt" data-emoji="🐱" role="radio" aria-checked="false">🐱</button>
+              <button type="button" class="emoji-opt" data-emoji="🐻" role="radio" aria-checked="false">🐻</button>
+              <button type="button" class="emoji-opt" data-emoji="🐧" role="radio" aria-checked="false">🐧</button>
+              <button type="button" class="emoji-opt" data-emoji="🌿" role="radio" aria-checked="false">🌿</button>
+              <button type="button" class="emoji-opt" data-emoji="💙" role="radio" aria-checked="false">💙</button>
+              <button type="button" class="emoji-opt" data-emoji="⚡" role="radio" aria-checked="false">⚡</button>
+              <button type="button" class="emoji-opt" data-emoji="🍷" role="radio" aria-checked="false">🍷</button>
+              <button type="button" class="emoji-opt" data-emoji="🌙" role="radio" aria-checked="false">🌙</button>
+              <button type="button" class="emoji-opt" data-emoji="☕" role="radio" aria-checked="false">☕</button>
+              <button type="button" class="emoji-opt" data-emoji="🎯" role="radio" aria-checked="false">🎯</button>
+            </div>
+          </div>
+
+          <button class="btn btn--primary btn--block" type="submit">비서실 입장 <span aria-hidden="true">→</span></button>
+          <p class="form-error" id="joinError" role="alert" hidden></p>
+        </form>
+
+        <div class="recent" id="recentRooms" hidden>
+          <p class="recent__label">최근 방</p>
+          <div class="recent__list" id="recentList"></div>
+        </div>
+
+        <p class="fineprint">
+          입장 정보는 이 브라우저(localStorage)에만 저장됩니다. 방 코드를 아는 사람은 누구나 이 방을 열 수 있으니
+          민감한 내용은 올리지 마세요.
+        </p>
+      </div>
+
+      <aside class="gateway__aside">
+        <div class="note-card card">
+          <p class="eyebrow">How it works</p>
+          <ol class="steps">
+            <li><span class="step__num">1</span><span class="step__body">방 코드를 정합니다. 예: <code>kim-desk</code></span></li>
+            <li><span class="step__num">2</span><span class="step__body">동료·비서에게 <b>초대 링크</b>를 보냅니다.</span></li>
+            <li><span class="step__num">3</span><span class="step__body">각자 이름·비서 이름·역할·아바타를 넣고 입장합니다.</span></li>
+            <li><span class="step__num">4</span><span class="step__body">대회의실에서 지시하고, 지휘실에서 일정과 할 일을 맞춥니다.</span></li>
+          </ol>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ── 오피스 ─────────────────────────────────────────── -->
+    <section id="desk" class="desk is-hidden" aria-label="합동 비서실">
+
+      <div class="layout">
+
+        <!-- 왼쪽: 현재 탭 -->
+        <div class="workspace">
+
+          <!-- 대회의실 -->
+          <section class="view card view--hall" id="view-hall" aria-labelledby="hallTitle" role="tabpanel">
+            <header class="view__head">
+              <div class="view__title">
+                <span class="view__icon view__icon--hall" aria-hidden="true">🏛️</span>
+                <div>
+                  <h2 id="hallTitle">대회의실</h2>
+                  <p>전체 지시 · 보고</p>
+                </div>
+              </div>
+              <span class="view__meta" id="hallMeta">0개 메시지</span>
+            </header>
+
+            <div class="chat" id="chatScroll">
+              <div class="chat__inner">
+                <div class="chat__day" id="chatDay">오늘</div>
+                <div class="chat__list" id="messageList"></div>
+                <p class="empty" id="messageEmpty">
+                  아직 대화가 없습니다.<br>첫 지시나 보고를 남겨 보세요.
+                </p>
+              </div>
+            </div>
+
+            <form id="msgForm" class="chat__composer" novalidate>
+              <div class="reply-preview is-hidden" id="replyPreview">
+                <span class="reply-preview__bar" aria-hidden="true"></span>
+                <span class="reply-preview__text">
+                  <strong id="replyName">—</strong>
+                  <span id="replySnippet">—</span>
+                </span>
+                <button type="button" class="icon-btn" id="replyCancel" aria-label="답장 취소">✕</button>
+              </div>
+
+              <div class="composer-bar">
+                <button type="button" class="icon-btn icon-btn--at" id="mentionBtn" aria-label="멤버 멘션" title="멤버 멘션">@</button>
+                <textarea id="msgInput" class="msg-input" rows="1" maxlength="2000"
+                          placeholder="전체 지시·보고를 남기세요. (Enter 전송 · Shift+Enter 줄바꿈)"></textarea>
+                <button class="btn btn--primary btn--sm send-btn" type="submit" aria-label="보내기">보내기</button>
+              </div>
+
+              <div class="mention-menu is-hidden" id="mentionMenu" role="listbox" aria-label="멘션할 멤버"></div>
+            </form>
+          </section>
+
+          <!-- 지휘실 -->
+          <section class="view is-hidden view--command" id="view-command" aria-labelledby="commandTitle" role="tabpanel">
+            <header class="view__head">
+              <div class="view__title">
+                <span class="view__icon view__icon--command" aria-hidden="true">💙</span>
+                <div>
+                  <h2 id="commandTitle">지휘실</h2>
+                  <p>공동 할 일 · 일정 · 마감</p>
+                </div>
+              </div>
+            </header>
+
+            <div class="command-grid">
+              <section class="subcard" aria-labelledby="tasksTitle">
+                <div class="subcard__head">
+                  <div class="subcard__title">
+                    <span class="panel__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h9M9 12h9M9 19h9"/><path d="M4 5l1.2 1.2L7.5 4"/><path d="M4 12l1.2 1.2L7.5 11"/><path d="M4 19l1.2 1.2L7.5 18"/></svg>
+                    </span>
+                    <h3 id="tasksTitle">공동 할 일</h3>
+                  </div>
+                  <span class="counter" id="taskCount">0</span>
+                </div>
+
+                <form id="taskForm" class="composer" novalidate>
+                  <input id="taskTitle" class="input" type="text" placeholder="할 일을 입력하고 Enter" maxlength="120" required aria-label="할 일 제목">
+                  <div class="composer__row">
+                    <input id="taskAssignee" class="input input--sm" type="text" placeholder="담당" maxlength="40" aria-label="담당자">
+                    <select id="taskPriority" class="input input--sm" aria-label="우선순위">
+                      <option value="normal">보통</option>
+                      <option value="urgent">긴급</option>
+                    </select>
+                    <input id="taskDue" class="input input--sm" type="date" aria-label="마감일">
+                    <button class="btn btn--primary btn--sm" type="submit">추가</button>
+                  </div>
+                </form>
+
+                <div class="filters" id="taskFilters" role="tablist" aria-label="할 일 필터">
+                  <button class="pill is-active" type="button" data-filter="all" role="tab" aria-selected="true">전체</button>
+                  <button class="pill" type="button" data-filter="active" role="tab" aria-selected="false">진행중</button>
+                  <button class="pill" type="button" data-filter="done" role="tab" aria-selected="false">완료</button>
+                </div>
+
+                <ul class="list list--tasks" id="taskList"></ul>
+                <p class="empty" id="taskEmpty">아직 할 일이 없습니다. 첫 업무를 올려 보세요.</p>
+              </section>
+
+              <section class="subcard" aria-labelledby="scheduleTitle">
+                <div class="subcard__head">
+                  <div class="subcard__title">
+                    <span class="panel__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+                    </span>
+                    <h3 id="scheduleTitle">공동 일정 · 마감</h3>
+                  </div>
+                  <span class="counter" id="eventCount">0</span>
+                </div>
+
+                <form id="eventForm" class="composer" novalidate>
+                  <input id="eventTitle" class="input" type="text" placeholder="일정 또는 마감 이름" maxlength="120" required aria-label="일정 제목">
+                  <div class="composer__row">
+                    <input id="eventDate" class="input input--sm" type="date" required aria-label="날짜">
+                    <input id="eventTime" class="input input--sm" type="time" aria-label="시간">
+                    <input id="eventOwner" class="input input--sm" type="text" placeholder="담당" maxlength="40" aria-label="담당자">
+                    <button class="btn btn--primary btn--sm" type="submit">추가</button>
+                  </div>
+                  <input id="eventNote" class="input input--sm" type="text" placeholder="메모 (선택) — 장소, 준비물, 링크" maxlength="200" aria-label="일정 메모">
+                </form>
+
+                <div class="list list--schedule" id="eventList"></div>
+                <p class="empty" id="eventEmpty">예정된 일정이 없습니다. 마감과 미팅을 등록해 두세요.</p>
+              </section>
+            </div>
+          </section>
+
+          <!-- 라운지 -->
+          <section class="view is-hidden view--lounge" id="view-lounge" aria-labelledby="loungeTitle" role="tabpanel">
+            <header class="view__head">
+              <div class="view__title">
+                <span class="view__icon view__icon--lounge" aria-hidden="true">☕</span>
+                <div>
+                  <h2 id="loungeTitle">라운지</h2>
+                  <p>가벼운 메모 · 링크 · 스크래치패드</p>
+                </div>
+              </div>
+              <span class="view__meta" id="noteCount">0개 메모</span>
+            </header>
+
+            <div class="lounge">
+              <form id="noteForm" class="composer lounge__composer" novalidate>
+                <textarea id="noteBody" class="input input--area" rows="3" maxlength="2000"
+                          placeholder="브리핑, 링크, 아이디어를 남기세요. (⌘/Ctrl + Enter 로 올리기)" aria-label="메모 내용"></textarea>
+                <div class="composer__row composer__row--end">
+                  <button class="btn btn--primary btn--sm" type="submit">올리기</button>
+                </div>
+              </form>
+
+              <div class="list list--notes" id="noteList"></div>
+              <p class="empty" id="noteEmpty">첫 메모를 남겨 보세요. 중요한 메모는 상단에 고정할 수 있습니다.</p>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- 오른쪽: 참여 멤버 -->
+        <aside class="sidebar">
+          <section class="card members" aria-labelledby="membersTitle">
+            <header class="members__head">
+              <h3 id="membersTitle">참여 멤버 <span id="memberTotal">0</span>명</h3>
+              <button id="copyInviteMini" class="icon-btn" type="button" title="초대 링크 복사" aria-label="초대 링크 복사">⧉</button>
+            </header>
+            <ul class="members__list" id="memberList"></ul>
+            <p class="members__empty empty" id="membersEmpty">아직 아무도 없습니다.</p>
+            <div class="members__foot">
+              <p class="hint" id="modeHint">로컬 데모 모드 — 이 브라우저에만 저장됩니다.</p>
+            </div>
+          </section>
+
+          <section class="card sidebar-note">
+            <p class="eyebrow">Desk Note</p>
+            <p>멤버 목록에서 <strong>초대 링크</strong>를 복사해 전달하면, 받은 사람은 방 코드 없이 바로 들어옵니다.</p>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>합동 비서실 · Joint Desk</span>
+    <span class="footer__sep" aria-hidden="true">·</span>
+    <span>방 코드를 아는 사람만 함께 쓰는 조용한 오피스</span>
+  </footer>
+</div>
+
+<!-- ── 멤버별 접속 안내 ────────────────────────────────────── -->
+<div id="guideModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="modal__backdrop" data-close="1"></div>
+  <div class="modal__card card" role="document">
+    <header class="modal__head">
+      <div>
+        <p class="eyebrow">Members</p>
+        <h2 id="guideTitle">🔑 멤버별 접속 안내</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close="1" aria-label="닫기">✕</button>
+    </header>
+
+    <div class="guide-block">
+      <p class="setting__label">방 코드</p>
+      <div class="copyline">
+        <input id="guideRoomCode" class="input input--mono" type="text" readonly aria-label="방 코드">
+        <button id="copyCodeBtn" class="btn btn--ghost btn--sm" type="button">복사</button>
+      </div>
+    </div>
+
+    <div class="guide-block">
+      <p class="setting__label">초대 링크</p>
+      <div class="copyline">
+        <input id="guideInviteUrl" class="input input--mono" type="text" readonly aria-label="초대 링크">
+        <button id="copyInviteBtn" class="btn btn--primary btn--sm" type="button">복사</button>
+      </div>
+    </div>
+
+    <div class="guide-block">
+      <p class="setting__label">이렇게 들어옵니다</p>
+      <ol class="steps steps--tight">
+        <li><span class="step__num">1</span><span class="step__body">위 <b>초대 링크</b>를 보내거나 방 코드를 알려 줍니다.</span></li>
+        <li><span class="step__num">2</span><span class="step__body">받은 사람은 <b>내 이름</b>, <b>내 비서 이름</b>, <b>역할</b>, <b>아바타</b>를 고릅니다.</span></li>
+        <li><span class="step__num">3</span><span class="step__body"><b>비서실 입장</b>을 누르면 대회의실에 함께 표시됩니다.</span></li>
+        <li><span class="step__num">4</span><span class="step__body">다른 비서(피클)도 같은 링크로 들어와 지시를 주고받습니다.</span></li>
+      </ol>
+      <p class="hint">방 코드를 아는 사람은 누구나 들어올 수 있습니다. 민감한 내용은 올리지 마세요.</p>
+    </div>
+
+    <div class="guide-block guide-block--danger">
+      <p class="setting__label">내 정보 · 방 관리</p>
+      <div class="btn-row">
+        <button id="editIdentityBtn" class="btn btn--ghost btn--sm" type="button">내 정보 변경</button>
+        <button id="renameOfficeBtn" class="btn btn--ghost btn--sm" type="button">사무실 이름</button>
+        <button id="resetRoomBtn" class="btn btn--ghost btn--sm" type="button">방 초기화</button>
+        <button id="leaveRoomBtn" class="btn btn--quiet btn--sm" type="button">방 나가기</button>
+      </div>
+      <p class="hint">방 초기화는 이 방의 대화·할 일·메모·일정을 모두 삭제합니다. 되돌릴 수 없습니다.</p>
+    </div>
+
+    <div class="guide-block" id="guideMembersBlock">
+      <p class="setting__label">현재 참여 멤버</p>
+      <ul class="guide-members" id="guideMemberList"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── 사무실 이름 ─────────────────────────────────────────── -->
+<div id="officeModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="officeModalTitle">
+  <div class="modal__backdrop" data-close="1"></div>
+  <div class="modal__card modal__card--sm card" role="document">
+    <header class="modal__head">
+      <div>
+        <p class="eyebrow">Office</p>
+        <h2 id="officeModalTitle">사무실 이름</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close="1" aria-label="닫기">✕</button>
+    </header>
+    <form id="officeForm" class="form-stack" novalidate>
+      <label class="field">
+        <span class="field__label">제목 <em>Title</em></span>
+        <input id="officeNameInput" class="input" type="text" maxlength="40" placeholder="크리스티 합동 비서실">
+      </label>
+      <label class="field">
+        <span class="field__label">부제 <em>Subtitle</em></span>
+        <input id="officeSubInput" class="input" type="text" maxlength="60" placeholder="피코 지휘 데스크">
+      </label>
+      <button class="btn btn--primary btn--block" type="submit">저장</button>
+    </form>
+  </div>
+</div>
+
+<!-- ── Firebase 설정 ───────────────────────────────────────── -->
+<div id="configModal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="configTitle">
+  <div class="modal__backdrop" data-close="1"></div>
+  <div class="modal__card card" role="document">
+    <header class="modal__head">
+      <div>
+        <p class="eyebrow">Realtime Database</p>
+        <h2 id="configTitle">🔥 Firebase 연결 설정</h2>
+      </div>
+      <button id="configClose" class="icon-btn" type="button" data-close="1" aria-label="닫기">✕</button>
+    </header>
+
+    <p class="modal__lede">
+      Firebase 콘솔의 <code>firebaseConfig</code> 객체를 그대로 붙여넣으세요. 설정은 이 브라우저에만 저장되며,
+      저장 즉시 실시간 연결로 전환됩니다.
+    </p>
+    <p class="hint" style="margin:-6px 0 14px">
+      로컬 데모 모드에서 만든 대화·할 일·메모는 Firebase 방으로 자동 이전되지 않습니다.
+    </p>
+
+    <form id="configForm" novalidate>
+      <textarea id="configInput" class="input input--code" rows="8" spellcheck="false"
+                placeholder='{
+  "apiKey": "AIza…",
+  "authDomain": "my-desk.firebaseapp.com",
+  "databaseURL": "https://my-desk-default-rtdb.firebaseio.com",
+  "projectId": "my-desk",
+  "appId": "1:1234567890:web:abcdef"
+}' aria-label="firebaseConfig JSON"></textarea>
+      <p class="form-error" id="configError" role="alert" hidden></p>
+      <div class="btn-row btn-row--spread">
+        <button id="configDemo" class="btn btn--quiet btn--sm" type="button">로컬 데모로 전환</button>
+        <button class="btn btn--primary" type="submit">저장하고 연결</button>
+      </div>
+    </form>
+
+    <div class="modal__help">
+      <p class="setting__label">처음이라면 — 5분 설정</p>
+      <ol class="steps steps--tight">
+        <li><span class="step__num">1</span><span class="step__body"><a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">Firebase 콘솔</a>에서 <b>프로젝트 추가</b>.</span></li>
+        <li><span class="step__num">2</span><span class="step__body">왼쪽 메뉴 <b>빌드 → Realtime Database → 데이터베이스 만들기</b> (테스트 모드로 시작).</span></li>
+        <li><span class="step__num">3</span><span class="step__body"><b>프로젝트 설정 → 내 앱 → 웹 앱 추가</b> 후 표시되는 <code>firebaseConfig</code>를 복사.</span></li>
+        <li><span class="step__num">4</span><span class="step__body">위 칸에 붙여넣고 <b>저장하고 연결</b>. <code>databaseURL</code>이 반드시 포함되어야 합니다.</span></li>
+        <li><span class="step__num">5</span><span class="step__body">보안 규칙은 저장소의 <code>database.rules.json</code>을 콘솔 <b>규칙</b> 탭에 붙여넣으세요.</span></li>
+      </ol>
+      <p class="hint">GitHub Pages에 올린 뒤에는 <code>firebase-config.js</code>에 같은 값을 넣어 두면 방문자마다 다시 입력할 필요가 없습니다.</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p style="padding:24px;text-align:center">이 페이지는 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

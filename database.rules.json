@@ -1,0 +1,175 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomId": {
+        ".read": true,
+        ".write": true,
+        ".validate": "$roomId.matches(/^[a-z0-9][a-z0-9_-]{0,47}$/)",
+
+        "meta": {
+          "officeName": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "subtitle": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "$other": { ".validate": false }
+        },
+
+        "presence": {
+          "$memberId": {
+            ".validate": "newData.hasChildren(['name', 'online'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "assistant": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "role": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "emoji": {
+              ".validate": "newData.isString() && newData.val().length <= 8"
+            },
+            "client": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "online": { ".validate": "newData.isBoolean()" },
+            "joinedAt": { ".validate": "newData.isNumber()" },
+            "lastSeen": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "messages": {
+          "$messageId": {
+            ".validate": "newData.hasChildren(['text', 'author', 'createdAt'])",
+            "text": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+            },
+            "author": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "assistant": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "role": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "emoji": {
+              ".validate": "newData.isString() && newData.val().length <= 8"
+            },
+            "client": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "createdAt": { ".validate": "newData.isNumber()" },
+            "replyTo": {
+              ".validate": "newData.hasChildren(['author', 'text'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val().length <= 64"
+              },
+              "author": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "assistant": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length <= 300"
+              },
+              "$other": { ".validate": false }
+            },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "tasks": {
+          "$taskId": {
+            ".validate": "newData.hasChildren(['title', 'status', 'createdAt'])",
+            "title": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+            },
+            "assignee": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "priority": {
+              ".validate": "newData.val() === 'urgent' || newData.val() === 'normal'"
+            },
+            "due": {
+              ".validate": "newData.isString() && newData.val().length <= 10"
+            },
+            "status": {
+              ".validate": "newData.val() === 'todo' || newData.val() === 'doing' || newData.val() === 'done'"
+            },
+            "createdAt": { ".validate": "newData.isNumber()" },
+            "updatedAt": { ".validate": "newData.isNumber()" },
+            "createdBy": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "client": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "notes": {
+          "$noteId": {
+            ".validate": "newData.hasChildren(['text', 'author', 'createdAt'])",
+            "text": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+            },
+            "author": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "assistant": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "role": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "emoji": {
+              ".validate": "newData.isString() && newData.val().length <= 8"
+            },
+            "client": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "pinned": { ".validate": "newData.isBoolean()" },
+            "createdAt": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "events": {
+          "$eventId": {
+            ".validate": "newData.hasChildren(['title', 'date', 'createdAt'])",
+            "title": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+            },
+            "date": {
+              ".validate": "newData.isString() && newData.val().length === 10"
+            },
+            "time": {
+              ".validate": "newData.isString() && newData.val().length <= 5"
+            },
+            "owner": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "createdAt": { ".validate": "newData.isNumber()" },
+            "client": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
