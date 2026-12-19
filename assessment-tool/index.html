@@ -1,0 +1,296 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Assessment Coordination Tool</title><meta name="claude:search" content="A prototype for coordinating one secondary Chemistry assessment. Switch roles, review accommodation and scheduling items, check readiness signals and edit draft follow-ups. White and blue school-tool design with fictional data."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Helvetica,Arial,-apple-system,sans-serif;color:#1A1A1A;background:#fff}
+header{background:#5B92E5;color:#fff;padding:12px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}header h1{font-size:19px;margin:0 auto 0 0;font-weight:600}
+.banner{padding:8px 24px;border-bottom:1px solid #D8E5F5;color:#0B3566;font-weight:600}
+.wrap{display:flex;min-height:75vh}nav{width:220px;border-right:1px solid #D8E5F5;padding:16px 0;flex:none}
+nav button{display:block;width:100%;text-align:left;border:0;border-left:4px solid #fff;border-radius:0;background:#fff;padding:10px 16px}nav button.on{border-color:#5B92E5;color:#0B3566;font-weight:600}
+main{padding:20px 32px;flex:1;max-width:1100px;min-width:0}h2,h3{color:#19486A;font-weight:600;margin:20px 0 8px}h2{margin-top:0}
+button,select,input,textarea{font:inherit;border:1px solid #5B92E5;background:#fff;color:#0B3566;padding:6px 12px;border-radius:2px}
+button{cursor:pointer}button.p{background:#5B92E5;color:#fff}button.p:hover{background:#0B3566}a:hover,summary:hover{color:#26BDE2}:focus-visible{outline:3px solid #0B3566;outline-offset:2px}
+.card{border:1px solid #D8E5F5;border-top:2px solid #19486A;padding:12px 16px;margin:10px 0}.hl{outline:3px solid #26BDE2}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}.grid .card{margin:0}
+.ai{background:rgba(38,189,226,.08);border:1px solid #D8E5F5;padding:12px 16px;margin:12px 0}.chip{background:#26BDE2;color:#0B3566;font-size:13px;font-weight:600;padding:2px 8px;display:inline-block}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border:1px solid #19486A;color:#19486A}
+.Confirmed{background:#19486A;color:#fff}.Documented{background:#D8E5F5}.Pending{border-style:dashed}.Follow{border-width:1px 1px 1px 6px}
+.human{color:#1A1A1A;font-size:13px;margin-left:8px}.human:before{content:"■ ";color:#FD6925}
+.sub{color:#5A6472;font-size:13px}.held{color:#5A6472;border:1px dashed #5A6472;padding:4px 8px;display:inline-block}
+.sig:before{content:"● ";font-size:18px}.Green{color:#3F7E72}.Green:before{color:#56C02B}.Yellow{color:#8A6410}.Yellow:before{color:#D3A029}.Red,.Red:before{color:#C5192D}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #D8E5F5;padding:8px 12px;text-align:left;vertical-align:top}th{background:rgba(91,146,229,.1)}
+textarea{width:100%;min-height:90px;margin:8px 0}ol.flow{display:flex;flex-wrap:wrap;padding:0;list-style-position:inside;gap:6px}ol.flow li{border:1px solid #D8E5F5;padding:8px;flex:1;min-width:140px}
+footer{border-top:2px solid #19486A;color:#19486A;padding:12px 24px}
+@media(max-width:850px){.wrap{display:block}nav{width:auto;display:flex;border:0}main{padding:16px}}
+.wk td,.wk th{min-width:110px}.bgGreen{background:rgba(86,192,43,.1)}.bgYellow{background:rgba(210,160,41,.18)}.bgRed{background:rgba(197,25,45,.1)}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:2px solid #19486A;background:#fff;padding:0 20px}
+.tabs button{border:0;border-bottom:4px solid transparent;background:#fff;color:#0B3566;padding:12px 16px;font-weight:600;border-radius:0;color:#0B3566}
+.tabs button.on{border-bottom-color:#5B92E5;background:rgba(91,146,229,.08);color:#19486A}
+.tabs button:hover{background:rgba(91,146,229,.05)}
+.queue{border-left:4px solid #FD6925}
+.cand{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #D8E5F5;padding:6px 0}
+.sdg{height:8px;background:linear-gradient(90deg,#E5243B 0.00% 5.88%,#DDA63A 5.88% 11.76%,#4C9F38 11.76% 17.65%,#C5192D 17.65% 23.53%,#FF3A21 23.53% 29.41%,#26BDE2 29.41% 35.29%,#FCC30B 35.29% 41.18%,#A21942 41.18% 47.06%,#FD6925 47.06% 52.94%,#DD1367 52.94% 58.82%,#FD9D24 58.82% 64.71%,#BF8B2E 64.71% 70.59%,#3F7E44 70.59% 76.47%,#0A97D9 76.47% 82.35%,#56C02B 82.35% 88.24%,#00689D 88.24% 94.12%,#19486A 94.12% 100.00%)}
+header{background:linear-gradient(120deg,#19486A,#00689D)}
+.wrap{display:block;min-height:70vh}
+nav.tabs{width:auto;border-right:0;padding:0 24px;background:#F4F8FD;gap:4px}
+nav.tabs button{display:inline-block;width:auto;text-align:center;border:0;border-bottom:4px solid transparent;background:transparent;padding:14px 22px;font-weight:600;color:#19486A}
+nav.tabs button.on{border-bottom-color:#26BDE2;background:#fff}
+main{max-width:1200px;margin:0 auto;padding:24px 32px}
+.card.rule{border:1px solid #D8E5F5;border-top:4px solid #19486A;border-radius:10px;background:#F4F8FD}
+.cellbtn{cursor:pointer}.cellbtn:hover{filter:brightness(.96)}.pre{background:#F4F6F8;color:#5A6472;font-size:13px}
+.card.role{border:1px solid #D8E5F5;border-top:6px solid var(--c);border-radius:10px;background:color-mix(in srgb,var(--c) 9%,#fff)}
+.card.role h3:before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:-1px}
+ol.flow li{border-radius:8px;background:#F4F8FD;list-style:none;border-top:6px solid var(--c,#19486A)}
+ol.flow li b{display:inline-block;min-width:26px;text-align:center;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,#fff);border:2px solid var(--c);color:#0B3566;margin-right:4px}
+.flowbar{margin-bottom:10px;border-radius:4px}
+.Confirmed{border-color:#3F7E44;background:#3F7E44;color:#fff}
+.Pending{background:rgba(252,195,11,.25);border-color:#8A6410;color:#4A3500}
+.Follow{background:rgba(229,36,59,.1);border-color:#C5192D;color:#8A0F1E}
+.st.Admin{display:inline-block;background:color-mix(in srgb,#FD9D24 18%,#fff);border:1px solid #FD9D24;border-left:6px solid #FD9D24;color:#1A1A1A}
+.card.admbox{border-top:6px solid #FD9D24;background:color-mix(in srgb,#FD9D24 8%,#fff);border-radius:10px}
+.card.owned{border-left:6px solid var(--c)}
+.own{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,#fff);border:1px solid var(--c);color:#1A1A1A;margin-left:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.legend .own{margin-left:0}
+</style></head><body><div id="app"></div><script>// ===== ALL DATA IS FICTIONAL =====
+const DATA={
+assessments:[{id:"u4",name:"Grade 10 Chemistry — Unit 3 Test: Chemical Reactions",date:"2026-12-15",cls:"Chemistry 2, second period (10 a.m.)",goals:"Balance equations; apply mole ratios; predict limiting reactants."},{id:"u5",name:"Grade 10 Chemistry — Unit 5 Quiz",date:"2027-01-20",cls:"Chemistry 2",goals:"Describe factors affecting reaction rate."}],
+students:[
+{id:"2901041",label:"Student A",name:"Yui Tanaka",sec:"Chemistry 2 (Ms. Kim); English 10-A (Mr. Cole)"},
+{id:"2901087",label:"Student B",name:"Arjun Sharma",sec:"Chemistry 2 (Ms. Kim); Math 10-C (Mr. Ito)"},
+{id:"2901102",label:"Student C",name:"Elsa Lindqvist",sec:"Chemistry 2 (Ms. Kim); Art 10 (Ms. Diaz)"},
+{id:"2901156",label:"Student D",name:"Fiona McDonald",sec:"Chemistry 2 (Ms. Kim); Math 10-C (Mr. Ito)"},
+{id:"2901199",label:"",name:"Wanjiru Kamau",sec:"Chemistry 2 (Ms. Kim); Math 10-A (Ms. Roy)"},
+{id:"2901210",label:"",name:"Ethan Brooks",sec:"Chemistry 2 (Ms. Kim); English 10-B (Mr. Cole)"},
+{id:"2901224",label:"",name:"Sofia Ramirez",sec:"Chemistry 2 (Ms. Kim); Spanish 10 (Sr. Vega)"},
+{id:"2901231",label:"",name:"Sofia Chen",sec:"Chemistry 2 (Ms. Kim); Math 10-B (Mr. Ito)"},
+{id:"2901245",label:"",name:"Priya Nair",sec:"Chemistry 2 (Ms. Kim); Biology 10 (Ms. Ord)"},
+{id:"2901258",label:"",name:"Oskar Nilsson",sec:"Chemistry 2 (Ms. Kim); History 10 (Mr. Levine)"},
+{id:"2901262",label:"",name:"Haruto Sato",sec:"Chemistry 2 (Ms. Kim); English 10-A (Mr. Cole)"},
+{id:"2901275",label:"",name:"Callum Reid",sec:"Chemistry 2 (Ms. Kim); Math 10-A (Ms. Roy)"},
+{id:"2901283",label:"",name:"Maya Johnson",sec:"Chemistry 2 (Ms. Kim); Art 10 (Ms. Diaz)"},
+{id:"2901297",label:"",name:"Baraka Otieno",sec:"Chemistry 2 (Ms. Kim); Biology 10 (Ms. Ord)"},
+{id:"2901304",label:"",name:"Ananya Iyer",sec:"Chemistry 2 (Ms. Kim); Math 10-B (Mr. Ito)"},
+{id:"2901318",label:"",name:"Minseo Yoon",sec:"Chemistry 2 (Ms. Kim); History 10 (Mr. Levine)"},
+{id:"2901322",label:"",name:"Chidi Okeke",sec:"Chemistry 2 (Ms. Kim); English 10-B (Mr. Cole)"},
+{id:"2901339",label:"",name:"Lukas Becker",sec:"Chemistry 2 (Ms. Kim); Math 10-C (Mr. Ito)"},
+{id:"2901347",label:"",name:"Camille Laurent",sec:"Chemistry 2 (Ms. Kim); Art 10 (Ms. Diaz)"},
+{id:"2901355",label:"",name:"Thiago Alves",sec:"Chemistry 2 (Ms. Kim); Spanish 10 (Sr. Vega)"},
+{id:"2901368",label:"",name:"Layla Haddad",sec:"Chemistry 2 (Ms. Kim); Biology 10 (Ms. Ord)"},
+{id:"2901374",label:"",name:"Emre Yilmaz",sec:"Chemistry 2 (Ms. Kim); History 10 (Mr. Levine)"},
+{id:"2901386",label:"",name:"Angelica Reyes",sec:"Chemistry 2 (Ms. Kim); English 10-A (Mr. Cole)"},
+{id:"2901391",label:"",name:"Rohan Mehta",sec:"Chemistry 2 (Ms. Kim); Math 10-B (Mr. Ito)"}],
+events:[ // k: test | event (presence required) | eve | maybe
+{s:"2901304",d:"2026-12-14",k:"eve",t:"band",src:"Student Activities",x:"Winter concert, ends late"},
+{s:"2901322",d:"2026-12-14",k:"eve",t:"theater",src:"Visual Arts",x:"Theater performance, ensemble"},
+{s:"2901245",d:"2026-12-14",k:"eve",t:"club",src:"Student Activities",x:"Debate tournament"},
+{s:"2901258",d:"2026-12-16",k:"event",t:"athletics",src:"Athletics",x:"Swim meet"},
+{s:"2901275",d:"2026-12-14",k:"eve",t:"athletics",src:"Athletics",x:"Varsity squash match"},
+{s:"2901262",d:"2026-12-17",k:"event",t:"theater",src:"Visual Arts",x:"Winter play rehearsal"},
+{s:"2901339",d:"2026-12-18",k:"event",t:"band",src:"Student Activities",x:"Winter concert"},
+{s:"2901368",d:"2026-12-18",k:"event",t:"tour",src:"Registrar",x:"Admissions tour guide"},
+{s:"2901347",d:"2026-12-21",k:"eve",t:"art",src:"Visual Arts",x:"Evening exhibition"},
+{s:"2901156",d:"2026-12-14",k:"eve",t:"theater",src:"Visual Arts",x:"Monday evening theater performance, main character, gets home late"},
+{s:"2901102",d:"2026-12-15",k:"event",t:"theater",src:"Visual Arts",x:"Carnegie Hall concert, cellist (excused, make-up exam)",dt:true},
+{s:"2901041",d:"2026-12-15",k:"event",t:"tour",src:"Registrar",x:"Open campus school tour guide, 10 a.m., as a school ambassador (excused, make-up exam)",dt:true},
+{s:"2901041",d:"2026-12-08",k:"eve",t:"band",src:"Student Activities",x:"Band concert"},
+{s:"2901087",d:"2026-12-09",k:"event",t:"athletics",src:"Athletics",x:"Away table tennis tournament"},
+{s:"2901102",d:"2026-12-23",k:"event",t:"club",src:"Student Activities",x:"Model UN conference"},
+{s:"2901041",d:"2026-12-22",k:"maybe",t:"athletics",src:"Athletics",x:"Swim meet, varsity lineup not yet released"},
+{s:"2901041",d:"2026-12-18",k:"event",t:"theater",src:"Visual Arts",x:"School performance call"},
+{s:"2901087",d:"2026-12-15",k:"note",t:"athletics",src:"Athletics",x:"Away squash match, leaves campus at 12 p.m."},
+{s:"2901087",d:"2026-12-14",k:"eve",t:"athletics",src:"Athletics",nc:true,x:"Varsity basketball game against another school (winter season)"},
+{s:"2901102",d:"2026-12-21",k:"eve",t:"art",src:"Visual Arts",x:"Evening exhibition"},
+{s:"2901156",d:"2026-12-15",k:"test",t:"test",src:"Math Department",x:"Math test is scheduled 1 p.m."},
+{s:"2901102",d:"2026-12-17",k:"maybe",t:"test",src:"Math Department",x:"Math exam might be scheduled"},
+{s:"2901087",d:"2026-12-18",k:"event",t:"club",src:"Student Activities",x:"Model UN conference"},
+{s:"2901156",d:"2026-12-16",k:"event",t:"theater",src:"Visual Arts",x:"School-sponsored matinee performance"},
+{s:"2901156",d:"2026-12-21",k:"event",t:"tour",src:"Registrar",x:"Student guide duty"},
+{s:"2901199",d:"2026-12-17",k:"eve",t:"club",src:"Student Activities",x:"Debate tournament"},
+{s:"2901245",d:"2026-12-16",k:"event",t:"club",src:"Student Activities",x:"Student Council meeting, 3:30 p.m."},
+{s:"2901347",d:"2026-12-16",k:"event",t:"club",src:"Student Activities",x:"Student Council meeting, 3:30 p.m."},
+{s:"2901210",d:"2026-12-16",k:"event",t:"club",src:"Student Activities",x:"Student Council meeting, 3:30 p.m."},
+{s:"2901275",d:"2026-12-16",k:"event",t:"club",src:"Student Activities",x:"Affinity group meeting, 3:30 p.m.",g:"Asian Affinity Group"},
+{s:"2901339",d:"2026-12-16",k:"event",t:"club",src:"Student Activities",x:"Affinity group meeting, 3:30 p.m.",g:"Asian Affinity Group"},
+{s:"2901283",d:"2026-12-17",k:"event",t:"club",src:"Student Activities",x:"Affinity group meeting, 3:30 p.m.",g:"Jewish Affinity Group"},
+{s:"2901391",d:"2026-12-17",k:"event",t:"club",src:"Student Activities",x:"Affinity group meeting, 3:30 p.m.",g:"Jewish Affinity Group"},
+{s:"2901368",d:"2026-12-17",k:"event",t:"club",src:"Student Activities",x:"Affinity group meeting, 3:30 p.m.",g:"Black Affinity Group"},
+{s:"2901355",d:"2026-12-17",k:"event",t:"club",src:"Student Activities",x:"Affinity group meeting, 3:30 p.m.",g:"Black Affinity Group"},
+{s:"2901102",d:"2026-12-18",k:"event",t:"club",src:"Student Activities",x:"Student Council meeting, 10 a.m."},
+{s:"2901318",d:"2026-12-18",k:"event",t:"club",src:"Student Activities",x:"Student Council meeting, 10 a.m."},
+{s:"2901283",d:"2026-12-15",k:"event",t:"college",src:"College Counseling",x:"Tufts University visits campus, 10 a.m. (excused, make-up exam)",dt:true,c:"Tufts University",tm:"10 a.m."},
+{s:"2901322",d:"2026-12-16",k:"event",t:"college",src:"College Counseling",x:"NYU visits campus, 2 p.m.",c:"NYU",tm:"2 p.m."},
+{s:"2901386",d:"2026-12-17",k:"event",t:"college",src:"College Counseling",x:"Boston University visits campus, 1 p.m.",c:"Boston University",tm:"1 p.m."},
+{s:"2901391",d:"2026-12-17",k:"event",t:"college",src:"College Counseling",x:"Boston University visits campus, 1 p.m.",c:"Boston University",tm:"1 p.m."}],
+absences:[
+{s:"2901318",from:"2026-12-15",to:"2026-12-15",cat:"Doctor\u2019s appointment",ok:true},
+{s:"2901224",from:"2026-12-15",to:"2026-12-15",cat:"Passport appointment",ok:true},
+{s:"2901231",from:"2026-12-17",to:"2026-12-17",cat:"Dentist appointment (braces check-up)",ok:true},
+{s:"2901355",from:"2026-12-22",to:"2026-12-22",cat:"Family trip",ok:true},
+{s:"2901041",from:"2026-12-17",to:"2026-12-17",cat:"Doctor\u2019s appointment",ok:true},
+{s:"2901087",from:"2026-12-22",to:"2026-12-22",cat:"Doctor\u2019s appointment",ok:true},
+{s:"2901199",from:"2026-12-21",to:"2026-12-23",cat:"Family trip",ok:true},
+{s:"2901156",from:"2026-12-10",to:"2026-12-11",cat:"Family emergency or bereavement",ok:true},
+{s:"2901262",from:"2026-12-16",to:"2026-12-16",cat:"Dentist appointment (braces check-up)",ok:true}],
+items:[
+{id:1,s:"2901041",t:"acc",st:"Documented",title:"50% extended time and approved separate or small-group setting",from:"R. Ahmed",to:"Mr. Ahmed",role:"SpEd coordinator",at:"Dec 9, 09:10",note:"Documented arrangement. It must be implemented; teacher coordinates location and timing.",by:"R. Ahmed (Special Education), Dec 9",left:"Set location and timing."},
+{id:2,s:"2901041",t:"acc",st:"Pending Confirmation",title:"Confirm implementation: quiet room and extended period",from:"R. Ahmed",to:"Mr. Ahmed",role:"SpEd coordinator",at:"Dec 11, 14:20",note:"Room request submitted; awaiting confirmation.",left:"SpEd coordinator to confirm room and supervisor."},
+{id:3,s:"2901087",t:"athletics",st:"Confirmed",title:"Away squash match leaves campus at 12 p.m.: no conflict",from:"J. Moreno",to:"Mr. Moreno",role:"Director of Athletics",at:"Dec 11, 16:05",note:"The test is finished before the team leaves, so the student takes the test as scheduled.",by:"J. Moreno (Athletics), Dec 11",left:"None."},
+{id:4,s:"2901156",t:"theater",st:"Confirmed",title:"School performance near the assessment date",from:"L. Grant",to:"Ms. Grant",role:"Director of Visual Arts",at:"Dec 10, 11:30",note:"Evening performance on Dec 14, the day before the test. The student decides whether to take the test.",by:"L. Grant (Theater), Dec 10",left:"Student decides."},
+{id:5,s:"2901156",t:"location",st:"Confirmed",title:"Alternative testing location: Guidance Room 2",from:"P. Shah",to:"Ms. Shah",role:"Guidance counselor",at:"Dec 10, 13:00",note:"Coordinate testing location with guidance and administration.",by:"P. Shah (Guidance), Dec 10",left:"None."},
+{id:6,s:"2901283",t:"college",st:"Follow-up Required",title:"College visit during the test (Tufts University, 10 a.m.): make-up needed",from:"M. Park",to:"Ms. Park",role:"Director of College Counseling",at:"Dec 11, 10:15",note:"Excused school-sponsored visit. Make-up is planned for Friday, Dec 18.",left:"Teacher to confirm the make-up date."},
+{id:7,s:null,t:"head",st:"Follow-up Required",title:"Consult Dr. Miller, Science Department Head, on comparability, proctoring and security",from:"Ms. Kim",to:"Dr. Miller",role:"Teacher",at:"Dec 14, 08:30",note:"Needed before any alternate version or sitting.",left:"Department head to respond."},
+{id:8,s:"2901224",t:"makeup",st:"Follow-up Required",title:"Make-up needed: absence on the test date",from:"Attendance office",to:"Attendance Office",role:"Attendance Office",at:"Dec 14, 09:00",note:"Excused, outside student control. Make-up is planned for Friday, Dec 18.",left:"Teacher to confirm the make-up date."},
+{id:9,s:"2901318",t:"makeup",st:"Follow-up Required",title:"Absent on the test date (doctor\u2019s appointment): make-up needed",from:"Attendance office",to:"Attendance Office",role:"Attendance Office",at:"Dec 11, 09:40",note:"Parent note received. Excused, outside student control.",left:"Teacher confirms the make-up day."},
+{id:10,s:"2901347",t:"enl",st:"Documented",title:"ENL supports: extended time and a print French\u2013English dictionary",from:"K. Duarte",to:"Ms. Duarte",role:"ENL coordinator",at:"Dec 9, 10:00",note:"Prepare a print dictionary before the test.",by:"K. Duarte (ENL), Dec 9",left:"Teacher prepares the print dictionary."},
+{id:11,s:"2901210",t:"adm",st:"Documented",title:"Administrator recommendation: test in the Guidance Counselor\u2019s office",from:"D. Osei",to:"Principal Osei",role:"Administrator",at:"Dec 10, 15:20",note:"Parent request about test anxiety in STEM subjects. Not a legal plan.",by:"Administrator, Dec 10",left:"Teacher to apply."},
+{id:12,s:"2901275",t:"acc",st:"Documented",title:"504 (temporary): 50% extended time for a finger fracture",from:"P. Shah",to:"Ms. Shah",role:"Guidance counselor",at:"Dec 11, 10:40",note:"Writing takes longer while the finger heals. Teacher coordinates location and timing.",by:"P. Shah (Guidance), Dec 11",left:"Teacher to set location and timing."}],
+late:[],
+notices:[{n:"Sofia",grade:10,d:"2026-12-17",k:"event",t:"band",src:"Student Activities",x:"Band/choir festival"}],
+stemTests:[{researchNote:"Policy check only",src:"Mathematics, Algebra II unit test",d:"2026-12-19"},{src:"Mathematics, Algebra II unit test",d:"2026-12-11"}],
+noticesInbox:[
+{raw:"Sofia, 10th grade",src:"Athletics",d:"2026-12-15",text:"Sofia, 10th grade, will be at the swim meet on Dec 15 and needs the assessment moved."},
+{raw:"Sofia",src:"OSA, Section 1 under Mr. A",d:"2026-12-16",text:"Sofia in Section 1 will miss third period for the campus tour."},
+]
+};
+// ===== SCHEDULING RULES (data) =====
+const RULES={dates:["2026-12-16","2026-12-17","2026-12-18"],dayBeforeEvent:"Yellow, the student decides",duringTestEvent:"Red",dayAfterEvent:"Ignored",lateArrival:"Red when the time left is shorter than the test",familyOrExternal:"Red",noNewTestsOnFriday:true,makeUpDay:"Next available day; Friday kept open as a reserve",bereavementBufferDays:2,oneTestPerDay:{STEM:["Science","Math"],"English and Humanities":["English","Humanities"]},
+policy:"An event the day before is the student\u2019s choice. A confirmed absence or an event during the test time means a make-up exam."};
+const ROLES=["Teacher","SpEd Coordinator","ENL Coordinator","Guidance Counselor","Director of College Counseling","Director of Athletics","Director of Visual Arts","Director of Student Activities","School Administrator","Registrar","Attendance Office"];
+const COL=["#C5192D","#DD1367","#00689D","#4C9F38","#FCC30B","#A21942","#FF3A21","#BF8B2E","#19486A","#FD6925","#26BDE2"];
+const SEES=["Everything needed for this assessment","Documented accommodations only","ENL supports only","Accommodation updates, scheduling, locations and absences","College visits only","Athletics conflicts only","Theater and art events only","School-event overlaps only","Schedules, absences and open items; no IEP, ILP or 504 detail","Student records, make-up exam records and school tours only","Attendance, absences and make-ups only"];
+const S={role:ROLES[0],fix:"2026-12-15",cleared:{},page:"roles",week:"2026-12-14",cell:null,comm:{},rev:{},choice:{},filter:null,sum:false,src:false,open:{},q:"",sid:null,a:"u4",drafts:{},log:{},approved:{},msg:{},sentmk:{}};
+const EV=["athletics","theater","band","club","art","tour"];
+function see(t){const n=ROLES.indexOf(S.role);return[true,t==="acc",t==="enl",t!=="head"&&t!=="enl",t==="college",t==="athletics",t==="theater"||t==="art",EV.includes(t)&&t!=="tour",t!=="acc"&&t!=="enl",t==="absence"||t==="makeup"||t==="tour",t==="absence"||t==="makeup"][n]}
+const held=t=>`<span class="held">${t==="acc"?(S.role===ROLES[3]?"Accommodation in place — details withheld":S.role===ROLES[5]||S.role===ROLES[6]?"Assessment arrangement in place — details withheld":"Accommodation detail — withheld"):"Detail withheld — outside this role"}</span>`;
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const stu=id=>DATA.students.find(s=>s.id===id);
+const who=id=>id?`${stu(id).label||"Student"}, ${stu(id).name} (${id})`:"Whole class";
+const fmt=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+const add=(d,n)=>{const x=new Date(d+"T12:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const badge=st=>`<span class="st ${st.split(/[ -]/)[0]}">${st}</span>${st==="Pending Confirmation"||st==="Follow-up Required"?'<span class="human">requires human decision</span>':""}`;
+const btn=(act,arg,label,p)=>`<button class="${p?"p":""}" data-act="${act}" data-arg="${arg}">${label}</button>`;
+const ai=(label,body,source)=>`<div class="ai"><span class="chip">${label}</span>${body}<details><summary>Review source information</summary>${source}</details></div>`;
+function signal(sid,d){const red=[],yel=[];
+DATA.absences.filter(a=>a.s===sid).forEach(a=>{if(d>=a.from&&d<=a.to)red.push(["absence",`Absent: ${a.cat}. The absence is excused and outside the student\u2019s control, so a make-up exam is needed.`+(a.cat.includes("Family trip")?" If the trip falls on the make-up day, the student takes the test on the original test day instead.":"")]);
+else if(a.cat.includes("bereavement")&&d>a.to&&d<=add(a.to,RULES.bereavementBufferDays))red.push(["absence","Days following bereavement leave are not scheduled."])});
+DATA.events.filter(e=>e.s===sid).forEach(e=>{if(e.k==="test"){if(d===e.d)red.push([e.t,`School policy: a science test and a math test cannot be on the same day. ${e.x}${e.x.endsWith(".")?"":"."} The Chemistry test moves to a make-up exam.`]);return}
+if(d===e.d&&e.dt)red.push([e.t,`Event during the test time: ${e.x}.`]);
+else if(d===e.d&&e.k==="maybe"&&d===S.fix)yel.push(e.cf?[e.t,`Athletics event: ${e.x}. It starts after the test, so the teacher confirms with the student by email.`,"confirm"]:e.t==="athletics"?[e.t,`Athletics event: ${e.x}. Ask the student whether they can take the test. Some players play the whole game and some rotate, so it is the student\u2019s choice.`,"choice"]:[e.t,`Unconfirmed event: ${e.x}.`,"confirm"]);
+else if(!e.nc&&d===add(e.d,1)&&d===S.fix)yel.push([e.t,e.t==="athletics"?`Athletics event the day before: ${e.x}. Ask the student whether they feel able to take the test. Some players play the whole game and some rotate, so it is the student\u2019s call.`:`Event the day before: ${e.x}. The student decides whether to take the test or ask for a make-up exam.`,"choice"])});
+(DATA.late||[]).filter(l=>l.s===sid&&l.d===d).forEach(l=>{const m=mins(sid),blk=m>50?100:50;if(blk-l.min<m)red.push(["absence",`Automatic make-up: arrived ${l.min} minutes late, ${blk-l.min} minutes remain and the test needs ${m}.`])});
+if((LEGAL[sid]||ENL[sid])&&d===S.fix&&!S.cleared[sid+"|"+d])yel.push([LEGAL[sid]?"acc":"enl",`Waiting for the ${LEGAL[sid]?"SpEd":"ENL"} coordinator to clear proctoring.`,"clear"]);
+if(new Date(d+"T12:00Z").getUTCDay()===5)yel.length=0;
+const c=red.length?"Red":yel.length?"Yellow":"Green",list=red.length?red:yel;
+return{c,t:list.map(x=>x[0]),k:list.map(x=>x[2]||""),why:list.length?list.map(([t,x])=>see(t)?x:"Reason withheld for this role.").join(" "):"No conflicting events or absences."}}
+const mins=id=>{const l=[...(LEGAL[id]||[]),...(ENL[id]||[])];return l.some(x=>x.includes("100%"))?100:l.some(x=>x.includes("50%"))?75:50};
+const EVLAB={athletics:"Athletics",theater:"Visual Arts",art:"Visual Arts",band:"Activities",club:"Activities",tour:"Registrar",college:"College Counseling",test:"Math Department"};
+const evcell=e=>!see(e.t)?'<div class="sub">Detail withheld</div>':e.t==="test"&&e.k==="test"?`<div><b>${EVLAB.test}</b></div><div class="sub">${e.x} (STEM same-day limit, make-up exam)</div>`:`<div><b>${EVLAB[e.t]}</b></div><div class="sub">${e.x}</div>${e.g&&S.role===ROLES[7]?`<div class="sub">Group: ${e.g}</div>`:""}`;
+const mkd=id=>{const dow=x=>new Date(x+"T12:00Z").getUTCDay(),bl=x=>DATA.absences.some(a=>a.s===id&&x>=a.from&&x<=a.to)||dow(x)===0||dow(x)===6||x==="2026-12-25";let f=S.fix;while(dow(f)!==5)f=add(f,1);for(let n=0;n<14&&bl(f);n++)f=add(f,1);return f};
+const redview=(id,d)=>{let h="<p>The test date stays. This student takes a make-up exam: "+makeup(id,"2026-12-15").replace("Make-up exam: ","")+".</p>";if(d!==S.fix||S.role!==ROLES[0])return h;const k="mk|"+id,f=mkd(id),m=S.msg[k]??`Hello ${stu(id).name.split(" ")[0]},\nYour Chemistry Unit 3 Test make-up exam is scheduled for ${new Date(f+"T12:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})} at 3 p.m., right after school, in Room 410.${LEGAL[id]||ENL[id]||ADMIN[id]?" All of your test accommodations will be applied.":""} Please show up on time.\nThank you, Ms. Kim`;return h+"<p><b>The excused absence or event already on the calendar takes priority.</b> The teacher emails the student directly. No other department needs to be asked.</p>"+(S.sentmk[k]?"<p>"+badge("Confirmed")+" Email sent to the student (simulated).</p>":ai("AI draft \u2014 review before sending",`<textarea data-msg="${k}">${esc(m)}</textarea>`,"Excused absence or event on the calendar. "+RULES.policy)+btn("mksent",k,"Mark as sent",1))};
+const ylab=g=>["choice","confirm","clear"].filter(k=>g.k.includes(k)).map(k=>`<div><b>${k==="choice"?"Student\u2019s choice":k==="confirm"?"Confirm":"Proctor clearance"}</b></div>`).join("");
+const DEPTS=["Math Department","Athletics","Theater","Activities","Guidance","Special Education","Administration"];
+const reviewed=k=>DEPTS.filter(n=>(S.rev[k]||{})[n]).length;
+const LEGAL={"2901355":["Assistive technology or scribe"],"2901275":["50% extended time"],"2901374":["Scheduled or frequent breaks"],"2901041":["50% extended time","Separate or small-group setting"],"2901102":["Assistive technology or scribe","Spell-check / calculation aids"],"2901156":["100% extended time","Scheduled or frequent breaks","Tests read aloud"]};
+const lg=id=>!LEGAL[id]?"":see("acc")?`<div class="st Documented"><b>Legal accommodation</b>${LNOTE[id]?`<br>${LNOTE[id]}`:""}${LEGAL[id].map(x=>`<br>• ${x}`).join("")}</div>`:`<div>${held("acc")}</div>`;
+const ENL={"2901347":["Extended time (50%)","Print bilingual dictionary: French\u2013English"],"2901368":["Extended time (50%)","Print bilingual dictionary: Arabic\u2013English"],"2901262":["Extra reading time (+15 min)","Print bilingual dictionary: Japanese\u2013English"]};
+const en=id=>!ENL[id]?"":see("enl")?`<div class="st Documented"><b>ENL support</b>${ENL[id].map(x=>`<br>\u2022 ${x}`).join("")}</div>`:`<div>${held("enl")}</div>`;
+const ad=id=>!ADMIN[id]?"":see("adm")?`<div class="st Admin"><b>Administrator recommendation</b><br>Parent request, not a legal plan${ADMIN[id].map(x=>`<br>\u2022 ${x}`).join("")}</div>`:`<div>${held("adm")}</div>`;
+const legal=id=>lg(id)+en(id)+ad(id);
+const sig=(sid,d)=>signal(sid,d).why;
+function item(i,thread){const ok=see(i.t),log=S.log[i.id]||[],o=S.open[i.id];
+let h=`<div class="card owned ${S.src?"hl":""}" style="--c:${RC(i.role)}">${badge(i.st)}${ok?`<span class="own" style="--c:${RC(i.role)}">${i.role}</span>`:""}<h3>${ok?i.title:held(i.t)}</h3><div class="sub">${who(i.s)}<br>${ok?`${i.to||i.from}, ${i.role}. Updated ${i.at}`:"Source detail withheld"}</div>${ok?`<p>${i.note}</p>`:""}${btn("open",i.id,o?"Hide details":"Show details")}`;
+if(o&&ok){h+=`<p><b>Confirmed:</b> ${i.by||"Not yet confirmed"}<br><b>Outstanding:</b> ${i.left}<br><b>Owner:</b> ${i.role}</p><p class="sub">Diagnosis and support documentation: Not shown in this view — outside the scope of assessment coordination.</p>`;
+if(thread){h+=`<p><b>${i.to||i.from}:</b> ${i.note}<br><b>Ms. Kim:</b> Thank you. My open question: ${i.left}</p>`;
+if(S.role===ROLES[0]&&i.st!=="Confirmed"){const d=S.drafts[i.id]??i.dr??`Hello ${i.to||i.from}, could you help with this item for the ${DATA.assessments[0].name} on ${fmt(DATA.assessments[0].date)} at 10 a.m.: ${i.title}? Outstanding: ${i.left} Thank you, Ms. Kim`;
+h+=d===""?btn("redraft",i.id,"Create new draft"):ai("AI draft — review before sending",S.open["e"+i.id]?`<textarea data-draft="${i.id}">${esc(d)}</textarea>`:`<p>${esc(d)}</p>`,`${i.from}, ${i.at}: ${i.note}`)+btn("edit",i.id,S.open["e"+i.id]?"Done editing":"Edit")+" "+btn("discard",i.id,"Discard")+" "+btn("send",i.id,"Mark as sent",1);
+if(log.length)h+=" "+btn("confirm",i.id,"Record reply as confirmation (simulated)")}}}
+return h+log.map(l=>`<p class="sub">${l}</p>`).join("")+"</div>"}
+function overview(){const a=DATA.assessments.find(x=>x.id===S.a),I=S.a==="u4"?DATA.items:[];
+let h=`<h2>Assessment Overview</h2><select id="asm">${DATA.assessments.map(x=>`<option value="${x.id}" ${x.id===S.a?"selected":""}>${x.name}</option>`).join("")}</select><p><b>${fmt(a.date)}</b>, ${a.cls}. Objectives: ${a.goals}</p><div>`;
+h+=["Documented","Confirmed","Pending Confirmation","Follow-up Required"].map(s=>btn("filter",s,`${s}: <b>${I.filter(i=>i.st===s).length}</b>`,S.filter===s)).join(" ")+"</div>";
+if(!I.length)return h+"<p>No coordination items recorded for this assessment yet.</p>";
+const open=I.filter(i=>i.st!=="Confirmed"&&see(i.t));
+h+=S.sum?ai("AI-generated summary — verify against source information",`<p>${open.length} items visible to this role are not yet confirmed.</p><ul>${open.map(i=>`<li>${i.title}. ${i.st==="Documented"?"Implementation needed.":"Confirmation needed."} Ask: ${i.role}.</li>`).join("")}</ul>`,`${btn("src",0,S.src?"Clear highlights":"Highlight source items")}`):btn("sum",0,"Generate summary",1);
+return h+"<h3>Updates</h3>"+I.filter(i=>!S.filter||i.st===S.filter).map(i=>item(i)).join("")}
+function studentView(){const s=stu(S.sid),a=DATA.assessments[0],ev=DATA.events.filter(e=>e.s===s.id),ab=DATA.absences.filter(x=>x.s===s.id);
+let h=`<div class="card"><h3>${s.name}, ${s.id}</h3><p>Sections: ${s.sec}</p>${legal(s.id)}<b>Nearby assessments and school events</b><ul><li>Administration: ${a.name}, ${fmt(a.date)}</li>${ev.map(e=>`<li>${e.src}: ${see(e.t)?`${e.x}, ${fmt(e.k==="eve"?e.d:e.d)}`:held(e.t)}</li>`).join("")}</ul>`;
+h+=ab.map(x=>`<p><b>Absence record</b> ${s.id}: ${see("absence")?`${x.cat}, ${fmt(x.from)} to ${fmt(x.to)}. ${(/Medical|appointment/.test(x.cat)?"Excused — outside student control. ":"Excused. ")+"Reason from parents on record."}`:held("absence")}</p>`).join("");
+const c=RULES.dates.filter(d=>signal(s.id,d).c!=="Red").sort((x,y)=>(signal(s.id,x).c==="Yellow")-(signal(s.id,y).c==="Yellow")).slice(0,3),ap=S.approved[s.id];
+h+=`<p><b>Original date ${fmt(a.date)}:</b> ${sig(s.id,a.date)}</p>`;
+const can=S.role===ROLES[0]||S.role===ROLES[8];
+h+=ai("AI-organized make-up options (if needed)",`<p><b>${ap?ap.text:"Proposed — not approved"}</b></p>${c.map((d,n)=>`<p>${n+1}. <b>${fmt(d)}</b>: ${sig(s.id,d)} ${can&&!ap?btn("approve",d,"Approve",1):""}</p>`).join("")}`,`Calendar entries and absence records listed above. ${RULES.policy}`);
+if(ap&&can){const m=S.msg[s.id]??`Dear ${s.name} and family,\nYour Chemistry Unit 3 Test (Chemical Reactions) is arranged for ${fmt(ap.d)} at 10 a.m. Please review mole ratios and limiting reactants, and bring a calculator. Ms. Kim will confirm the time and room. Please let us know if you have questions.\nWarm regards`;
+h+=ai("AI draft — review before sending",`<textarea data-msg="${s.id}">${esc(m)}</textarea>`,ap.text)+(ap.sent?"<b>Marked as sent (simulated).</b>":btn("msgsent",s.id,"Mark as sent",1))}
+return h+"</div>"}
+function coordination(){const q=S.q.toLowerCase(),m=q?DATA.students.filter(s=>(s.name+" "+s.id).toLowerCase().includes(q)):[];
+let h=`<h2>Student Coordination</h2><input id="q" value="${esc(S.q)}" placeholder="Name or student ID"> ${btn("find",0,"Search",1)}<div>${m.map(s=>btn("pick",s.id,`${s.name}, ${s.id}, ${s.sec.split(";")[0]}`)).join(" ")}${q&&!m.length?"No match. Try a student ID.":""}</div>${S.sid?studentView():""}<h3>Students for this assessment</h3><div class="grid">`;
+h+=DATA.students.slice(0,4).map(s=>`<div class="card"><h3>${s.label}: ${s.name}</h3><div class="sub">${s.id} ${btn("pick",s.id,"Open student view")}</div>${legal(s.id)}${DATA.items.filter(i=>i.s===s.id).map(i=>item(i)).join("")}<p class="sub">Full records: Not shown in this view — outside the scope of assessment coordination.</p></div>`).join("");
+h+="</div><h3>Unresolved names</h3><p>Notices are matched to a student ID before use. Unmatched names wait here for confirmation.</p>";
+return h+(DATA.notices.map((n,x)=>S.role!==ROLES[0]?held("location"):ai("AI-suggested candidates",`<p><b>“${n.n}, ${n.grade}th grade”</b>: ${n.x}, ${fmt(n.d)}</p>${DATA.students.filter(s=>s.name.startsWith(n.n+" ")).map(s=>`<p>${btn("resolve",x+"|"+s.id,"This student")} ${s.name}, ${s.id}, ${s.sec}</p>`).join("")}`,`${n.src} notice: first name and grade only.`)).join("")||"<p>All notices are matched.</p>")}
+const actions=()=>`<h2>Teacher Action and Follow-up</h2><div class="sdg flowbar"></div><ol class="flow">${["Assessment scheduled","Authorized information added","System organizes and flags unconfirmed items","Teacher reviews","Personnel confirm","Arrangement determined and documented"].map((x,k)=>`<li style="--c:${SDGS[k]}"><b>${k+1}</b> ${x}</li>`).join("")}</ol><p class="sub">Card color shows who owns the item.</p><div class="legend">${ROLES.map((r,i)=>`<span class="own" style="--c:${COL[i]}">${r}</span>`).join("")}</div>${DATA.items.filter(i=>[2,3,5,6,7].includes(i.id)).map(i=>item(i,true)).join("")}`;
+const limits=()=>{const y=["Organize authorized assessment-related information","Summarize updates from relevant school personnel","Identify missing or unconfirmed information","Draft follow-up questions for teacher review","Track coordination tasks and their status","Help identify which role may need to confirm information"],n=["Whether a student qualifies for an accommodation","Whether to approve or deny an accommodation","Whether a student will be absent","A student's diagnosis or support needs","Final testing conditions or assessment arrangements","Whether a student's performance is fair or valid"];
+return`<h2>What the AI does and does not do</h2><table><tr><th>AI may support</th><th>AI must not decide</th></tr>${y.map((v,i)=>`<tr><td>${v}</td><td>${n[i]}</td></tr>`).join("")}</table><p>When information is incomplete or conflicting, the system says confirmation is needed rather than producing a confident-sounding conclusion.</p>`};
+const DEPT={athletics:"Director of Athletics",theater:"Director of Visual Arts",band:"Director of Student Activities",club:"Director of Student Activities",art:"Art teacher",tour:"Admissions office",test:"the other subject teacher",absence:"Attendance Office",college:"Director of College Counseling"};
+const slot=(id,d)=>{const g=signal(id,d),l=LEGAL[id]||[],m=mins(id),mk=g.c==="Red"||DATA.events.some(e=>e.s===id&&e.d===d&&e.x.includes("make-up"));return `<p><b>Time, room, proctor:</b> ${mk?makeup(id,d):!see("acc")&&l.length?held("acc"):l.length?`${m} min, Special Education classroom, SpEd coordinator`:ADMIN[id]&&see("adm")?`50 min, ${ADMROOM(id)}, Teacher`:ENL[id]?`${m} min, Chemistry classroom with ENL supports, Teacher`:"50 min, Chemistry classroom, Teacher"}${S.cleared[id+"|"+d]?` ${badge("Confirmed")} Proctor cleared`:""}</p>`};
+function week(){const days=[0,1,2,3,4].map(n=>add(S.week,n));
+let h=`<h2>Academic Calendar</h2><div class="card">Unit 3 Test, 10 a.m. &mdash; <b>${count(S.fix)}</b></div><p>${btn("week",-7,"← Previous week")} <b>${fmt(days[0])} – ${fmt(days[4])}</b> ${btn("week",7,"Following week →")} ${btn("week",0,"Test week")}</p><p><span class="sig Green"><b>Green</b></span> can test &nbsp; <span class="sig Yellow"><b>Yellow</b></span> student\u2019s choice or proctor clearance (original test day only, never on Friday) &nbsp; <span class="sig Red"><b>Red</b></span> cannot test: make-up exam needed</p><div style="overflow-x:auto"><table class="wk"><tr><th>Student</th>${days.map(d=>`<th>${fmt(d)}${d===S.fix?"<br>Unit 3 Test, 10 a.m.":""}${new Date(d+"T12:00Z").getUTCDay()===5?"<br>Make-up day (no new tests)":""}</th>`).join("")}</tr>`;
+h+=DATA.students.map(s=>`<tr><th>${s.name}<br><span class="sub">${s.id}</span>${legal(s.id)}</th>${days.map(d=>{if(d==="2026-12-25")return"<td>No school</td>";const g=signal(s.id,d),ev=DATA.events.filter(e=>e.s===s.id&&e.d===d),ab=DATA.absences.find(x=>x.s===s.id&&d>=x.from&&d<=x.to),evh=ev.map(evcell).join("");if(d<S.fix)return`<td class="pre">${evh}</td>`;
+return`<td class="bg${g.c} cellbtn ${S.cell===s.id+"|"+d?"hl":""}" data-act="cell" data-arg="${s.id}|${d}" tabindex="0" title="${g.c}">${g.c==="Yellow"?ylab(g):""}${(S.approved[s.id]||{}).d===d?"<div><b>✔ Chemistry test scheduled</b></div>":""}${ab?`<div><b>${see("absence")?ab.cat+(d===S.fix?" (excused, make-up exam)":""):"Detail withheld"}</b></div>`:""}${ev.map(evcell).join("")}${ev.length&&d===mkd(s.id)&&signal(s.id,S.fix).c==="Red"?'<div class="sub"><b>Possible conflict with the make-up exam</b></div>':""}</td>`}).join("")}</tr>`).join("")+"</table></div>"+cvList();
+if(!S.cell)return h+"<p>Select any light to see why and who to contact.</p>";
+const[id,d]=S.cell.split("|"),g=signal(id,d);h+=`<div class="card"><h3>${stu(id).name} (${id}), ${fmt(d)}</h3><p>${sig(id,d)}</p>${d===S.fix?slot(id,d):""}`;
+if(g.c==="Yellow"){const k=S.cell,t=S.role===ROLES[0],c=S.comm[k]||{},ch=S.choice[k];
+if(g.k.includes("choice"))h+=`<p><b>Student\u2019s choice.</b> An event the day before is up to the student, who can take the test or ask for a make-up exam.</p>`+(ch?`<p>${badge("Confirmed")} Student chose: ${ch} (simulated)</p>`:t?btn("choose",k+"|Take the test",`Student will take the test`)+" "+btn("choose",k+"|Ask for a make-up exam","Student asks for a make-up exam"):"");
+if(g.k.includes("confirm")){const ce=DATA.events.find(e=>e.s===id&&e.d===d&&e.cf),m=c.m??(ce?ce.msg:`Hello, could you confirm the schedule for ${stu(id).name} (${id}) on ${fmt(d)}? The Chemistry test is at 10 a.m. Thank you, Ms. Kim`);
+h+=(ce?`<p><b>Confirm with the student.</b> The event starts after the test, so the teacher confirms by email.</p>`:`<p><b>Confirm with the organizer.</b> The event is not confirmed yet.</p>`)+(c.st==="Confirmed"?`<p>${badge("Confirmed")} Reply recorded (simulated).</p>`:c.st?`<p>${badge("Pending Confirmation")} Sent (simulated). ${t?btn("reply",k,"Record reply (simulated)"):""}</p>`:t?ai("AI draft \u2014 review before sending",`<textarea data-comm="${k}">${esc(m)}</textarea>`,g.why)+btn("ask",k,"Mark as sent",1):"")}
+if(g.k.includes("clear")){const need=LEGAL[id]?ROLES[1]:ROLES[2];h+=`<p>Proctoring clearance is needed from the ${need}.</p>`+(S.role===need?btn("clear",S.cell,"Clear: I can proctor",1):"")}}
+else h+=g.c==="Red"?redview(id,d):"<p>No follow-up needed for this date.</p>";
+return h+"</div>"}
+const SDGS=["#E5243B","#FD9D24","#56C02B","#26BDE2","#0A97D9","#19486A"];
+const ADMOPT=["Test in the Guidance Counselor\u2019s office","Test in a smaller classroom"];
+const ADMIN={"2901210":[ADMOPT[0]]};
+const LNOTE={"2901355":"IEP","2901275":"504 (temporary): finger fracture, writing takes longer"};
+const ADMROOM=id=>ADMIN[id][0].replace(/^Test in (the |a )?/,"");
+const RC=r=>{const k=(r||"").toLowerCase(),i=ROLES.findIndex(x=>x.toLowerCase()===k||(k==="administrator"&&x==="School Administrator"));return i<0?"#19486A":COL[i]};
+const cvList=()=>{const v=DATA.events.filter(e=>e.t==="college"&&see("college")).sort((a,b)=>a.d.localeCompare(b.d));if(!v.length)return"";const g={};v.forEach(e=>{const k=e.d+"|"+e.tm+"|"+e.c;(g[k]=g[k]||[]).push(stu(e.s).name)});return`<h3>College visits</h3><ul>${Object.keys(g).map(k=>{const[d,tm,c]=k.split("|");return`<li><b>${fmt(d)}, ${tm}, ${c}:</b> ${g[k].join(", ")}</li>`}).join("")}</ul>`};
+const PLAN=["Extended time (50%)","Extended time (100%)","Scheduled or frequent breaks","Separate or small-group setting","Tests read aloud","Assistive technology or scribe","Spell-check / calculation aids"];
+function portal(){const id=S.ps||"2901041";let h="<h2>Accommodation Update</h2>";
+if(S.role===ROLES[3]){const has=(LEGAL[id]||[]).map(x=>x.replace(/^(\d+%) extended time$/,"Extended time ($1)"));h+=`<div class="card"><p><label>Student <select id="ps">${DATA.students.map(s=>`<option value="${s.id}" ${s.id===id?"selected":""}>${s.name} (${s.id})</option>`).join("")}</select></label> <label>Plan <select id="pp"><option>IEP</option><option>ILP</option><option>504</option></select></label></p>${PLAN.map(x=>`<label style="display:block"><input type="checkbox" name="ac" value="${x}" ${has.includes(x)?"checked":""}> ${x}</label>`).join("")}<p>${btn("save",0,"Save update",1)} ${S.saved||""}</p></div>`}else if(S.role===ROLES[8]){h+=`<div class="card admbox"><h3>Administrator recommendation</h3><p class="sub">For requests that come directly from parents. This is not an IEP, ILP or 504 plan.</p><p><label>Student <select id="ps">${DATA.students.map(s=>`<option value="${s.id}" ${s.id===id?"selected":""}>${s.name} (${s.id})</option>`).join("")}</select></label></p>${ADMOPT.map(x=>`<label style="display:block"><input type="checkbox" name="ad" value="${x}" ${(ADMIN[id]||[]).includes(x)?"checked":""}> ${x}</label>`).join("")}<p>${btn("saveadm",0,"Save recommendation",1)} ${S.saved||""}</p></div>`}else h+='<div class="card"><b>Guidance Counselor and School Administrator only.</b> The Guidance Counselor enters IEP, ILP and 504 plans. The Principal or Assistant Principal enters recommendations that come directly from parents. Everyone else can view the current list below.</div>';
+return h+"<h3>Current accommodations</h3><p class=\"sub\">Blue box: IEP, ILP or 504 (Guidance Counselor). Orange box: Administrator recommendation (parent request).</p>"+DATA.students.map(s=>`<div class="card"><b>${s.name}</b> (${s.id})${legal(s.id)||"<div class='sub'>None recorded</div>"}</div>`).join("")}
+function makeup(id,d){const dow=x=>new Date(x+"T12:00Z").getUTCDay(),bl=x=>DATA.absences.some(a=>a.s===id&&x>=a.from&&x<=a.to)||dow(x)===0||dow(x)===6||x==="2026-12-25";let f=d;while(dow(f)!==5)f=add(f,1);for(let n=0;n<14&&bl(f);n++)f=add(f,1);return bl(f)?"Make-up date to be arranged":`Make-up exam: ${fmt(f)}${dow(f)===5?" (reserved make-up Friday)":""}, 3 p.m., Room 410`}
+function count(d){let mk=0,rv=0,ok=0;DATA.students.forEach(s=>{const c=signal(s.id,d).c;if(c==="Red"||DATA.events.some(e=>e.s===s.id&&e.d===d&&e.x.includes("make-up")))mk++;else if(c==="Yellow")rv++;else ok++});return`${fmt(d)}: ${ok} ready, ${rv} to confirm (student\u2019s choice or clearance), ${mk} need a make-up exam`}
+function plan(){const d=S.fix;return`<div class="card"><h3>Accommodation and conflict plan</h3><p>Unit 3 Test date: <b>${fmt(d)}</b>, set by the Chemistry department.</p><p><b>${count(d)}</b></p><div style="overflow-x:auto"><table><tr><th>Student</th><th>Status and reason</th><th>Time, room, proctor</th><th>Special Education clearance</th></tr>${DATA.students.map(s=>{const g=signal(s.id,d),l=LEGAL[s.id]||[],m=mins(s.id),k=s.id+"|"+d;return`<tr><td>${s.name}</td><td>${sig(s.id,d)}</td><td>${g.c==="Red"||DATA.events.some(e=>e.s===s.id&&e.d===d&&e.x.includes("make-up"))?makeup(s.id,d):!see("acc")&&l.length?held("acc"):l.length?`${m} min, Special Education classroom, SpEd coordinator`:ADMIN[s.id]&&see("adm")?`50 min, ${ADMROOM(s.id)}, Teacher`:ENL[s.id]?`${m} min, Chemistry classroom with ENL supports, Teacher`:"50 min, Chemistry classroom, Teacher"}</td><td>${!l.length||g.c==="Red"?"Not needed":S.cleared[k]?badge("Confirmed")+" Available to proctor":S.role===ROLES[1]?btn("clear",k,"Clear: I can proctor",1):badge("Pending Confirmation")}</td></tr>`}).join("")}</table></div></div>`}
+function roles(){
+const R=[["Sets the assessment day for the subject.","Discusses it with the subject\u2019s teacher cohort, such as the chemistry teachers.","Gets department head approval so the date can be set.","Arranges accommodations and make-up exams around student conflicts."],
+["Provides 50% or 100% extended time, up to a 200-minute block.","Clears the proctoring schedule in the Special Education classroom."],
+["Confirms ENL supports: extended time, extra reading time and a print bilingual dictionary.","Clears the proctoring for ENL students."],
+["Enters IEP, ILP and 504 accommodation updates in the Accommodation Update tab so nothing depends on separate emails."],
+["Posts college visits and which students attend which visit.","A student at a visit during a test is excused and takes a make-up exam."],
+["Posts athletic events, including events the day before a test.","Releases the varsity lineup 2 business days before game day, by 11:59 a.m. (Monday game: Thursday. Tuesday game: Friday).","Winter varsity sports: basketball, indoor track, squash, table tennis and swimming."],
+["Posts theater performances, concerts and exhibitions so teachers can consider late nights before tests."],
+["Posts conferences and club events.","Students attending a school-sponsored event during a test are excused and scheduled for a make-up exam."],
+["Oversees the whole schedule (Principal and Assistant Principal).","Resolves what remains and gives final approval when a conflict cannot be resolved.","Enters recommendations that come directly from parents (for example, testing in the Guidance Counselor\u2019s office or a smaller classroom). They show in orange and are not legal plans."],
+["Keeps the official student record.","Records make-up exam dates and published grades.","Posts school tours. A student guiding a tour during a test is excused and takes a make-up exam."],
+["Receives parent emails about absences and owns the attendance record.","Enters an absence only with a reason from the parents, such as a doctor\u2019s or dentist appointment note.","Records day-of illness and late arrivals."]];
+const NAMES=["Teacher","Special Education (SpEd) Coordinator","ENL Coordinator","Guidance Counselor","Director of College Counseling","Director of Athletics","Director of Visual Arts","Director of Student Activities","School Administrator","Registrar","Attendance Office"];
+const F=["Teacher cohort discusses the date","Department head approves and the date is set","Departments post their events","Departments review conflicts","SpEd and ENL coordinators clear proctoring","Administrators resolve what remains"];
+const G=[["Schedule",["Every department updates the schedule in real time, as soon as anything changes.","Athletics: the department releases the varsity lineup 2 business days before game day, by 11:59 a.m. For example, the lineup for a Monday game is released Thursday at 11:59 a.m., and for a Tuesday game Friday at 11:59 a.m. This is how we learn which students attend which games.","College visits: the Director of College Counseling posts each visit and the students attending."]],
+["Make-up exams",["Make-up exams are planned from the original test day.","A make-up is needed after an excused absence, an event during the test, or a late arrival that leaves too little time.","A make-up is final: events and rehearsals are no longer an excuse. Only a family emergency, bereavement or family trip counts.","A student with a family trip on the make-up day takes the test on the original test day instead.","When an excused absence or a school event is already on the calendar, the teacher emails the student directly with the make-up date and room. No other department needs to be asked, because the event already on the calendar takes priority.","Every excused absence needs a reason from the parents, such as a doctor\u2019s or dentist appointment note. The Attendance Office enters it.","Illness cannot be predicted, so it never appears in the planned schedule. If a student is sick on the test day, the Attendance Office records it that day and the student takes a make-up exam."]],
+["Friday",["No new tests on Friday.","Friday is the reserved make-up day, so it never carries a student\u2019s choice."]],
+["Grading",["Grades are published in the school LMS within 5 business days of the test.","Reason: the 5 business days leave time for clear communication with parents and students."]],
+["Same-day limits",["STEM: Science, Math and Engineering tests cannot be on the same day.","Literature and Humanities tests cannot be on the same day.","Reason: tests in the same area ask for the same kind of thinking. Two in one day tire the student and split their preparation, so the results may not show what the student knows."]],
+["Events and Student Agency",["A late-night event the day before the test (sports game, theater performance, concert) is the student\u2019s choice: take the test or ask for a make-up.","Athletic events: ask the student whether they can take the test. Some players play the whole game and some rotate.","Events after the test day do not matter; most events take place after school.","Winter varsity sports are basketball, indoor track, squash, table tennis and swimming."]]];
+return`<h2>General Guidelines</h2><h3>The Process to the Final Schedule</h3><div class="sdg flowbar"></div><ol class="flow">${F.map((x,k)=>`<li style="--c:${SDGS[k]}"><b>${k+1}</b> ${x}</li>`).join("")}</ol><h3>Scheduling Rules and Policies</h3><div class="grid">${G.map(g=>`<div class="card rule"><h3>${g[0]}</h3><ul>${g[1].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div><h3>Roles and Responsibilities</h3><div class="grid">${ROLES.map((r,i)=>`<div class="card role" style="--c:${COL[i]}"><h3>${NAMES[i]}</h3><ul>${R[i].map(x=>`<li>${x}</li>`).join("")}</ul>${btn("as",i,"View as this role")}</div>`).join("")}</div>`}
+const PAGES={roles:["General Guidelines",roles],portal:["Accommodation Update",portal],week:["Academic Calendar",week],overview:["Assessment Overview",overview],coordination:["Student Coordination",coordination],actions:["Teacher Action & Follow-up",actions],limits:["What the AI does and does not do",limits]};
+function render(){document.getElementById("app").innerHTML=`<div class="sdg"></div><header><h1>Assessment Coordination Tool</h1>${btn("page","limits",PAGES.limits[0])}<label>Role <select id="role">${ROLES.map(r=>`<option ${r===S.role?"selected":""}>${r}</option>`).join("")}</select></label></header><div class="banner">This tool organizes information. It does not approve or deny accommodations or determine testing arrangements. Decisions remain with teachers and authorized school personnel.</div><div class="banner" style="border-left:10px solid ${COL[ROLES.indexOf(S.role)]}">Viewing as: ${S.role}. Can see: ${SEES[ROLES.indexOf(S.role)]}.</div><div class="wrap"><nav class="tabs">${["roles","week","portal","actions"].map(p=>`<button class="${S.page===p?"on":""}" data-act="page" data-arg="${p}">${PAGES[p][0]}</button>`).join("")}</nav><main>${PAGES[S.page][1]()}</main></div><footer>All student records shown are fictional.</footer>`}
+const ACT={as:a=>{S.role=ROLES[a];S.page="week"},saveenl:()=>{const id=document.getElementById("ps").value,dl=document.getElementById("dl").value,list=[...document.querySelectorAll("[name=en]:checked")].map(x=>x.value);if(dl!=="None")list.push("Print bilingual dictionary: "+dl);if(list.length)ENL[id]=list;else delete ENL[id];DATA.items.push({id:DATA.items.length+1,s:id,t:"enl",st:"Documented",title:`ENL supports updated: ${list.join(", ")||"none listed"}`,from:"ENL Coordinator",role:"ENL coordinator",at:"Dec 14",note:"Prepare these supports before the test.",by:"ENL coordinator, Dec 14",left:"Teacher prepares the supports."});S.saved=`Saved for ${stu(id).name}.`},
+endenl:()=>{const id=document.getElementById("ps").value;delete ENL[id];DATA.items.push({id:DATA.items.length+1,s:id,t:"enl",st:"Documented",title:"ENL services ended: no ENL supports needed from now on",from:"ENL Coordinator",role:"ENL coordinator",at:"Dec 14",note:"Do not prepare a dictionary or extra time for this student.",by:"ENL coordinator, Dec 14",left:"None."});S.saved=`Supports removed for ${stu(id).name}.`},
+saveadm:()=>{const id=document.getElementById("ps").value,list=[...document.querySelectorAll("[name=ad]:checked")].map(x=>x.value);if(list.length)ADMIN[id]=list;else delete ADMIN[id];DATA.items.push({id:DATA.items.length+1,s:id,t:"adm",st:"Documented",title:`Administrator recommendation: ${list.join(", ")||"none listed"}`,from:"School Administrator",role:"Administrator",at:"Dec 14",note:"Parent request. Not a legal plan.",by:"Administrator, Dec 14",left:"Teacher to apply."});S.saved=`Saved for ${stu(id).name}.`},
+save:()=>{const id=document.getElementById("ps").value,p=document.getElementById("pp").value,list=[...document.querySelectorAll("[name=ac]:checked")].map(x=>x.value);LEGAL[id]=list;if(!list.length)delete LEGAL[id];DATA.items.push({id:DATA.items.length+1,s:id,t:"acc",st:"Documented",title:`${p} accommodation update: ${list.join(", ")||"none listed"}`,from:"Guidance",role:"Guidance counselor",at:"Dec 14",note:"Apply this when scheduling assessments.",by:"Guidance counselor, Dec 14",left:"Teacher to apply."});S.saved=`Saved for ${stu(id).name}. Teachers can see it now.`},week:n=>{S.week=+n?add(S.week,+n):"2026-12-14";S.cell=null},cell:a=>S.cell=a,clear:k=>S.cleared[k]=true,ask:k=>S.comm[k]={...S.comm[k],st:"sent"},reply:k=>S.comm[k]={...S.comm[k],st:"Confirmed"},choose:a=>{const i=a.lastIndexOf("|");S.choice[a.slice(0,i)]=a.slice(i+1)},page:a=>S.page=a,filter:a=>S.filter=S.filter===a?null:a,sum:()=>S.sum=true,src:()=>S.src=!S.src,open:a=>S.open[a]=!S.open[a],edit:a=>S.open["e"+a]=!S.open["e"+a],discard:a=>S.drafts[a]="",redraft:a=>delete S.drafts[a],
+send:a=>{const i=DATA.items[a-1];i.st="Pending Confirmation";(S.log[a]=S.log[a]||[]).push("Follow-up sent (simulated) on Dec 14 by Teacher. Awaiting reply.");S.drafts[a]=""},
+confirm:a=>{const i=DATA.items[a-1];i.st="Confirmed";i.by=`${i.role}, Dec 14`;i.left="None.";S.log[a].push(`Confirmed by ${i.role} on Dec 14 — reviewed by Teacher`)},
+find:()=>{},pick:a=>{S.sid=a;S.page="coordination"},approve:d=>S.approved[S.sid]={d,text:`Approved: ${fmt(d)}, by ${S.role} on Dec 14`},msgsent:a=>S.approved[a].sent=true,mksent:a=>S.sentmk[a]=true,
+resolve:a=>{const[x,id]=a.split("|");const[n]=DATA.notices.splice(+x,1);DATA.events.push({...n,s:id});S.sid=id}};
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b){ACT[b.dataset.act](b.dataset.arg);render()}});
+document.addEventListener("input",e=>{const t=e.target,d=t.dataset;if(d.draft)S.drafts[d.draft]=t.value;if(d.comm)S.comm[d.comm]={m:t.value};if(d.msg)S.msg[d.msg]=t.value;if(t.id==="q")S.q=t.value});
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="role"){S.role=t.value;S.src=false;render()}if(t.id==="fix"){S.fix=DATA.assessments[0].date=t.value;S.week=t.value<"2026-12-21"?"2026-12-14":"2026-12-21";S.cell=null;render()}if(t.id==="ps"){S.ps=t.value;S.saved="";render()}if(t.id==="asm"){S.a=t.value;render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="q")render();if(e.key==="Enter"&&e.target.classList.contains("cellbtn")){ACT.cell(e.target.dataset.arg);render()}});
+render();
+</script></body></html>
